@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal site</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="entry">
+
+  <div class="sidebar">
+    <button id="btn-about" onclick="openPage('about')">About me<br>R-77</button>
+    <button id="btn-warthunder" onclick="openPage('warthunder')">War Thunder<br>R-73</button>
+    <button id="btn-projects" onclick="openPage('projects')">Projects<br>Kh-59MK2</button>
+    <button id="btn-gallery" onclick="openPage('gallery')">Gallery<br>Camera pod</button>
+    <button id="btn-music" onclick="toggleMusic()"><span id="music-text">Music: off</span><br>Drop tank</button>
+    <button id="btn-credits" onclick="openPage('credits')">Credits<br>FAB-3000</button>
+  </div>
+
+  <div class="stage">
+    <div class="jet">
+      <div id="warthunder" class="weapon motor" onclick="openPage('warthunder')" style="top:0.6em; width:3em; height:0.6em"></div>
+      <div id="about" class="weapon motor" onclick="openPage('about')" style="top:2.3em; width:3.7em; height:0.7em"></div>
+      <div id="projects" class="weapon motor" onclick="openPage('projects')" style="top:4.1em; width:4.2em; height:1em"></div>
+      <div id="gallery" class="weapon" onclick="openPage('gallery')" style="top:9.8em; width:2.8em; height:0.8em"></div>
+      <div id="music" class="weapon" onclick="toggleMusic()" style="top:11.5em; width:4.2em; height:0.9em"></div>
+      <div id="credits" class="weapon" onclick="openPage('credits')" style="top:13.2em; width:3.4em; height:1.2em"></div>
+      <div class="part" style="left:9em; top:0; width:4em; height:15em"></div>
+      <div class="part" style="left:2em; top:3em; width:3em; height:9em"></div>
+      <div class="part" style="left:0; top:6.8em; width:2.2em; height:1.4em"></div>
+      <div class="part" style="left:21.8em; top:7em; width:5.6em; height:1em"></div>
+      <div class="part name" style="left:2em; top:6.2em; width:20em; height:2.6em">Su-34</div>
+      <div class="part" style="left:17.6em; top:6.8em; width:2.6em; height:1.4em"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page" id="page-about">
+      <h1>About me</h1>
+      <div class="box photo">Photo</div>
+      <p>asdkjfh aslkdjf qwpoeiru zmxncb alskdjf hgqpwoe asdf jkl; sdkfjh weoiruy xcmvn aslkdfj</p>
+      <p>fghjdk slaqpwo eirutyz mxnv bcaslkd jfhg pqowie urytla ksjdhf gzmxn cbvalsk djfhgq</p>
+      <p>sdfkjhsdf kjhwer oiuxcv mnbasd lkjqwe poiasd zxcmnb asdlkj</p>
+      <button>Link 1</button>
+      <button>Link 2</button>
+      <button>Link 3</button>
+    </div>
+
+    <div class="page" id="page-warthunder">
+      <h1>War Thunder</h1>
+      <p>hjkfds auiowe rnmzxc vlkjas dfpoiq wermnb zxclkj asdfpo iuqwer kjhzxc vbnmas</p>
+      <p>qwoeiruty alskdjfhg zmxncbv qpwoei ruty slkdjf ghaaaa sdkfj</p>
+      <div class="grid">
+        <button class="box">Clip 1</button>
+        <button class="box">Clip 2</button>
+        <button class="box">Clip 3</button>
+      </div>
+    </div>
+
+    <div class="page" id="page-projects">
+      <h1>Projects</h1>
+      <div class="grid">
+        <div>
+          <button class="box">Project 1</button>
+          <p>asdjkl fweiou xcvnm</p>
+        </div>
+        <div>
+          <button class="box">Project 2</button>
+          <p>kjsdhf qpwoei zmxbc</p>
+        </div>
+        <div>
+          <button class="box">Project 3</button>
+          <p>lkjasd oiuwer nmzxcv</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-gallery">
+      <h1>Gallery</h1>
+      <div class="grid">
+        <button class="box">Image 1</button>
+        <button class="box">Image 2</button>
+        <button class="box">Image 3</button>
+        <button class="box">Image 4</button>
+        <button class="box">Image 5</button>
+        <button class="box">Image 6</button>
+      </div>
+    </div>
+
+    <div class="page" id="page-credits">
+      <h1>Credits</h1>
+      <p>Music: "Main Menu" by MrPotoe, from the HELLMET soundtrack</p>
+      <p>dfjghkd slwoeiru tyqpal zmxnskd jfhgbv cnasld kfjqpw oeiruty</p>
+      <p>mnbvcx lkjhgf poiuyt asdkjh qweoiu zxmcnb sldkfj</p>
+      <p>wjkehr sdkjfh xzcmnb qpoweiu asldkj fhgieu rytbnm</p>
+    </div>
+  </div>
+
+  <div class="info">
+    <h2 id="info-name"></h2>
+    <p>Range: <span id="info-range"></span></p>
+    <p>Guidance: <span id="info-guidance"></span></p>
+    <p>Friendly fire: <span id="info-friendly"></span></p>
+  </div>
+
+  <div class="entry-buttons">
+    <button class="enter" onclick="enter()">ENTER</button>
+    <button class="skip" onclick="skip()">skip the entrance</button>
+  </div>
+
+  <dialog id="popup">
+    <h2 id="popup-title"></h2>
+    <div class="box" id="popup-box"></div>
+    <button onclick="nextBox(-1)">Previous</button>
+    <button onclick="nextBox(1)">Next</button>
+    <button onclick="popup.close()">Close</button>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
