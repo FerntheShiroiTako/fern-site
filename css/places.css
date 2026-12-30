@@ -75,7 +75,7 @@
   height: 100%;
   fill: currentColor;
 }
-.close:hover, .close:focus-visible {
+.close:hover, .close:focus-visible, .link:hover, .link:focus-visible {
   outline: none;
   background: var(--cream);
   color: var(--ink);
@@ -94,6 +94,15 @@
 .box p { padding: 0.5em 0.8em 0.6em; }
 .box p + p { border-top: var(--border-width) solid var(--border); }
 .name { color: var(--title); }
+
+.link {
+  padding: 0.5em 0.8em 0.6em;
+  background: var(--frame);
+  color: var(--cream);
+  clip-path: var(--notched);
+  text-align: center;
+  text-decoration: none;
+}
 
 .slot {
   --square: calc(4 * var(--pixel));
@@ -385,6 +394,23 @@
   .route .slot span { padding: 0 0.25rem; }
 }
 
+@media (max-width: 46rem) and (max-height: 44rem) and (orientation: portrait) {
+  #cabini { --title-size: 2.75rem; }
+  #cabini .tale { padding: 1rem 1.5rem; }
+  .stage {
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+  }
+}
+
+@media (max-width: 46rem) and (max-height: 36rem) and (orientation: portrait) {
+  .model { --size: calc(2 * 72px); }
+}
+
+@media (max-width: 46rem) and (max-height: 32rem) and (orientation: portrait) {
+  .strip { display: none; }
+}
+
 @media (orientation: portrait), (max-width: 46rem) and (min-height: 30rem) {
   #book {
     --title-size: clamp(2rem, 5dvh, 3.5rem);
@@ -438,6 +464,13 @@
 }
 
 @media (max-height: 30rem) and (orientation: landscape) {
+  #cabini .sheet { grid-template-columns: 1fr 1fr; }
+  .model { --size: calc(3 * 72px); }
+  .stage {
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+  }
+
   #book {
     --title-size: 2rem;
     width: calc(100vw - 1rem);
