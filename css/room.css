@@ -153,10 +153,8 @@ main {
   -webkit-tap-highlight-color: transparent;
 }
 
-.label {
-  position: absolute;
+.label, .hint {
   left: 50%;
-  bottom: calc(100% + var(--pixels-3));
   translate: -50% 0;
   padding: 0.3em 0.7em 0.35em;
   background: var(--ink);
@@ -167,9 +165,13 @@ main {
   white-space: nowrap;
   clip-path: var(--notched);
   pointer-events: none;
+}
+.label {
+  position: absolute;
+  bottom: calc(100% + var(--pixels-3));
   visibility: hidden;
 }
-.spot:hover .label, .spot:focus-visible .label {
+.spot:hover .label, .spot:focus-visible .label, .spot.shown .label {
   visibility: visible;
   animation: label 0.18s steps(3) backwards;
 }
@@ -178,6 +180,16 @@ main {
     opacity: 0;
     transform: translateY(var(--pixels-3));
   }
+}
+
+.hint {
+  position: fixed;
+  bottom: var(--pixels-3);
+  transition: opacity 0.2s steps(4), visibility 0.2s;
+}
+.hint.gone, body:has(.place[open]) .hint {
+  opacity: 0;
+  visibility: hidden;
 }
 
 [data-shape="cabini"], [data-shape="cabini"]::before { z-index: 1; }
@@ -238,7 +250,17 @@ main {
     grid-template-columns: 1fr 1fr;
     align-content: center;
     gap: 0.75rem;
-    padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    padding: 1rem 1.25rem 0.75rem;
+  }
+  .hint {
+    position: static;
+    flex: none;
+    align-self: center;
+    margin-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding: 0;
+    translate: none;
+    background: none;
+    clip-path: none;
   }
   .title, .spots { transition: opacity 0.2s steps(4); }
   body:has(.place[open]) .title, body:has(.place[open]) .spots { opacity: 0.15; }
@@ -261,13 +283,13 @@ main {
     visibility: visible;
     animation: none !important;
   }
-  .spot:active .label, .spot:focus-visible .label {
+  .spot:active .label, .spot:focus-visible .label, .spot.shown .label {
     background: var(--cream);
     color: var(--ink);
   }
 }
 
-@media (max-width: 64rem) and (max-height: 38rem) and (orientation: portrait) {
+@media (max-width: 64rem) and (max-height: 42rem) and (orientation: portrait) {
   .title { font-size: 2.25rem; }
   .spots {
     gap: 0.5rem;

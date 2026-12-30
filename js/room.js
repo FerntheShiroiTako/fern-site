@@ -3,6 +3,7 @@ const FRAME_TIME = 70;
 const GLOW_SIZE = 5;
 const GLOW_STRENGTH = 0.45;
 const NOTE_LIFETIME = 30;
+const TOUR_STEP = 700;
 
 const colors = {
   cream: '#fffad8',
@@ -49,6 +50,7 @@ function createSpot(element) {
     height: shape.rows.length * scale,
     hovered: false,
     playing: false,
+    shown: false,
     brightness: 0,
     age: 0,
   };
@@ -93,8 +95,12 @@ function getDelay(spot, x, y, ring) {
   return Math.abs(Math.atan2(x - centerX, y - centerY)) / Math.PI;
 }
 
+function isActive(spot) {
+  return spot.hovered || spot.playing || spot.shown;
+}
+
 function drawSpot(spot) {
-  const active = spot.hovered || spot.playing;
+  const active = isActive(spot);
   let glowSize = GLOW_SIZE * spot.brightness;
   let progress = 1;
   if (!reducedMotion.matches) {
@@ -170,11 +176,12 @@ let notesPlaying = false;
 let noteTimer = 0;
 let animating = false;
 let lastFrame = 0;
+let tourTimer = 0;
 
 function updateSpot(spot) {
   let target = 0;
   if (spot.playing) target = 0.45;
-  if (spot.hovered) target = 1;
+  if (spot.hovered || spot.shown) target = 1;
 
   if (reducedMotion.matches) spot.brightness = target;
   else if (spot.brightness < target) spot.brightness = Math.min(target, spot.brightness + 0.25);
@@ -231,7 +238,7 @@ function needsAnimation() {
   const darknessTarget = darkness.on ? 1 : 0;
   if (darkness.amount !== darknessTarget) return true;
   if (spark || notesPlaying || notes.length > 0) return true;
-  return spots.some(spot => spot.hovered || spot.playing || spot.brightness > 0);
+  return spots.some(spot => isActive(spot) || spot.brightness > 0);
 }
 
 function animate(time) {
@@ -256,7 +263,34 @@ function setHovered(spot, hovered) {
   startAnimation();
 }
 
+function setShown(spot, shown) {
+  spot.shown = shown;
+  spot.element.classList.toggle('shown', shown);
+  startAnimation();
+}
+
+function showNextSpot(waiting) {
+  if (document.hidden) {
+    tourTimer = setTimeout(showNextSpot, TOUR_STEP, waiting);
+    return;
+  }
+  for (const spot of spots) setShown(spot, spot === waiting[0]);
+  if (waiting.length > 0) tourTimer = setTimeout(showNextSpot, TOUR_STEP, waiting.slice(1));
+}
+
+function startTour() {
+  if (darkness.on) return;
+  const leftToRight = [...spots].sort((a, b) => a.left - b.left);
+  tourTimer = setTimeout(showNextSpot, TOUR_STEP, leftToRight);
+}
+
+function stopTour() {
+  clearTimeout(tourTimer);
+  for (const spot of spots) setShown(spot, false);
+}
+
 function darkenRoom(element) {
+  stopTour();
   const spot = spots.find(spot => spot.element === element);
   darkness.on = true;
   darkness.x = spot.left + spot.width / 2;
@@ -286,9 +320,15 @@ for (const spot of spots) {
   });
 }
 
+window.addEventListener('load', startTour);
+
+document.querySelector('main').addEventListener('click', () => {
+  get('hint').classList.add('gone');
+}, { once: true });
+
 setInterval(() => {
   if (reducedMotion.matches || document.hidden || darkness.on) return;
-  if (spots.some(spot => spot.hovered)) return;
+  if (spots.some(spot => spot.hovered || spot.shown)) return;
   spark = { spot: spots[nextSpark], age: 0 };
   nextSpark = (nextSpark + 1) % spots.length;
   startAnimation();
