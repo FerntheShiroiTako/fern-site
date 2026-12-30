@@ -124,13 +124,6 @@ main {
   from { transform: translateY(-600px); }
 }
 
-.dial {
-  fill: #4c3536;
-  mix-blend-mode: multiply;
-  opacity: 0;
-}
-.muted .dial { opacity: 1; }
-
 .fx {
   position: absolute;
   inset: 0;
@@ -186,6 +179,8 @@ main {
     transform: translateY(var(--pixels-3));
   }
 }
+
+[data-shape="cabini"], [data-shape="cabini"]::before { z-index: 1; }
 
 [data-shape="tsoi"] .label {
   left: 0;
@@ -254,7 +249,6 @@ main {
     height: auto;
   }
   .spot::before { content: ""; }
-  #radio { grid-column: 1 / -1; }
 
   .spot .label {
     display: block;
@@ -267,9 +261,7 @@ main {
     visibility: visible;
     animation: none !important;
   }
-  .spot:active .label,
-  .spot:focus-visible .label,
-  .spot[aria-pressed="true"] .label {
+  .spot:active .label, .spot:focus-visible .label {
     background: var(--cream);
     color: var(--ink);
   }

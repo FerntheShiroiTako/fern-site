@@ -46,6 +46,7 @@ function showPlaceFromUrl() {
 
 function goBackToRoom() {
   if (cameFromRoom) {
+    cameFromRoom = false;
     history.back();
     return;
   }

@@ -63,7 +63,6 @@
       <svg x="780" y="750" width="200" height="170" viewBox="0 0 200 170" overflow="hidden">
         <image class="fire" href="assets/fire.png" width="2400" height="170" />
       </svg>
-      <rect class="dial" x="2230" y="630" width="70" height="50" />
     </svg>
     <canvas class="fx" width="512" height="288" aria-hidden="true"></canvas>
     <h1 class="title">Fern's Cabin</h1>
@@ -73,7 +72,8 @@
       <a class="spot" href="#cabini" data-shape="cabini" style="--x:1005; --y:810; --w:180; --h:180"><span class="label">Cabini</span></a>
       <a class="spot" href="#mug" data-shape="mug" style="--x:1270; --y:620; --w:130; --h:130"><span class="label">Story of the site</span></a>
       <a class="spot" href="#book" data-shape="book" style="--x:1405; --y:650; --w:160; --h:110"><span class="label">my story</span></a>
-      <button class="spot" id="radio" type="button" data-shape="radio" aria-label="Mute" aria-pressed="false" style="--x:2205; --y:570; --w:290; --h:210"><span class="label">mute</span></button>
+      <a class="spot" href="#credits" data-shape="fireplace" style="--x:610; --y:620; --w:450; --h:300"><span class="label">Credits</span></a>
+      <a class="spot" href="#contact" data-shape="radio" style="--x:2205; --y:570; --w:290; --h:210"><span class="label">Contact</span></a>
     </nav>
   </div>
 </main>
@@ -168,6 +168,45 @@
         </div>
       </li>
     </ol>
+  </div>
+</dialog>
+
+<dialog class="place" id="credits" aria-labelledby="credits-title">
+  <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="sheet">
+    <div class="tale">
+      <h2 id="credits-title">Credits</h2>
+      <ul class="box list">
+        <li><span class="name">Sakuya Izaoyi PFP</span> <span>@Deephook81 on Pintrest</span></li>
+        <li><span class="name">Cabini</span> <span>@lunearlight on Discord </span></li>
+        <li><span class="name">Music</span> <span>Kino Group and their holders</span></li>
+        <li><span class="name">Everything else</span> <span>Myself - @vsFern on Discord</span></li>
+        <li><span class="name">Viktor Tsoi Image</span> <span>Wikipedia</span></li>
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="place" id="contact" aria-labelledby="contact-title">
+  <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="sheet">
+    <div class="tale">
+      <h2 id="contact-title">Contact</h2>
+      <div class="contacts">
+        <ul class="box list">
+          <li><span class="name">Discord</span> <span>@vsFern</span></li>
+          <li><span class="name">Email</span> <span>fern@collapseproject.uk</span></li>
+          <li><span class="name">Github</span> <span>FerntheShiroiTako</span></li>
+          <li><span class="name">Tiktok</span> <span>@ferntheshiroitako</span></li>
+        </ul>
+        <div class="buttons">
+          <a class="link" href="https://discord.com/users/733654151107444797" target="_blank" rel="noopener">Discord</a>
+          <a class="link" href="mailto:fern@collapseproject.uk">Email</a>
+          <a class="link" href="https://github.com/FerntheShiroiTako" target="_blank" rel="noopener">Github</a>
+          <a class="link" href="https://www.tiktok.com/@ferntheshiroitako" target="_blank" rel="noopener">Tiktok</a>
+        </div>
+      </div>
+    </div>
   </div>
 </dialog>
 </body>

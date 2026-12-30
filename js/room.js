@@ -25,7 +25,6 @@ const noteShapes = [
 const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const corners = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
 
-const room = document.querySelector('.room');
 const canvas = document.querySelector('.fx');
 const ctx = canvas.getContext('2d');
 
@@ -271,10 +270,9 @@ function brightenRoom() {
   startAnimation();
 }
 
-function showMusicInRoom(playing, muted) {
-  notesPlaying = playing && !muted;
+function showMusicInRoom(playing) {
+  notesPlaying = playing;
   spots.find(spot => spot.isText).playing = playing;
-  room.classList.toggle('muted', muted);
   startAnimation();
 }
 

@@ -6,13 +6,11 @@ const VOLUME = 50;
 const START_TIMEOUT = 12000;
 
 const wall = get('kino');
-const radio = get('radio');
 
 let currentSong = 0;
 let loadedSong = null;
 let player = null;
 let isPlaying = false;
-let isMuted = false;
 let isSkipping = false;
 let startTimer = null;
 let soundCloud = null;
@@ -46,13 +44,11 @@ function updateButtons() {
     button.lastChild.textContent = status;
   });
   wall.querySelector('.label').textContent = isPlaying ? songs[currentSong].name : 'Kino';
-  radio.querySelector('.label').textContent = isMuted ? 'unmute' : 'mute';
-  radio.setAttribute('aria-pressed', isMuted);
-  showMusicInRoom(isPlaying, isMuted);
+  showMusicInRoom(isPlaying);
 }
 
 function updateVolume() {
-  if (player) player.setVolume(isMuted || isSkipping ? 0 : VOLUME);
+  if (player) player.setVolume(isSkipping ? 0 : VOLUME);
 }
 
 function setPlaying(playing) {
@@ -166,12 +162,6 @@ async function playSong() {
   else loadSong();
 }
 
-function startMusic() {
-  isMuted = false;
-  updateVolume();
-  playSong();
-}
-
 function stopMusic() {
   clearTimeout(startTimer);
   if (player) player.pause();
@@ -184,7 +174,7 @@ function toggleSong(index) {
     return;
   }
   currentSong = index;
-  startMusic();
+  playSong();
 }
 
 function playNextSong() {
@@ -205,13 +195,7 @@ function handleBrokenSong() {
 }
 
 wall.addEventListener('click', () => {
-  if (!isPlaying) startMusic();
-});
-
-radio.addEventListener('click', () => {
-  isMuted = !isMuted;
-  updateVolume();
-  updateButtons();
+  if (!isPlaying) playSong();
 });
 
 get('tsoi').addEventListener('placeopen', async () => {

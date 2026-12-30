@@ -108,7 +108,7 @@
   display: grid;
   align-content: start;
   gap: 0.75rem;
-  max-height: calc(100vh - 2rem - var(--pixels-2));
+  max-height: calc(100dvh - 2rem - var(--pixels-2));
   padding: 2.5rem;
   overflow: auto;
 }
@@ -120,7 +120,7 @@
   --paper: #140604;
   --focus: #ea5700;
   --title-size: clamp(3.25rem, min(8vw, 12vh), 6rem);
-  --height: min(100vh - 2rem, 58rem);
+  --height: min(100dvh - 2rem, 58rem);
   width: min(100rem, 100vw - 2rem);
   height: var(--height);
 }
@@ -381,14 +381,64 @@
 .swap:hover img + img, .swap:focus-visible img + img { opacity: 1; }
 
 
+
+#credits { --frame: #954c00; }
+#credits, #contact {
+  --title-size: clamp(2.5rem, min(8vw, 10dvh), 5rem);
+  width: min(48rem, 100vw - 2rem);
+  font-size: clamp(0.875rem, min(4.5vw, 3dvh), 1.5rem);
+}
+#credits .tale, #contact .tale { padding: clamp(1rem, 5dvh, 2.5rem) clamp(1rem, 5vw, 2.5rem); }
+
+.list {
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5em 0.8em 0.6em;
+}
+.list li + li { border-top: var(--border-width) solid var(--border); }
+.list li > :last-child {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.contacts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.contacts .list {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.contacts li { gap: 0.5rem; }
+.buttons {
+  display: grid;
+  grid-auto-rows: 1fr;
+  padding: var(--border-width) 0;
+}
+.buttons .link {
+  display: grid;
+  place-content: center;
+  margin: 0.125rem 0;
+  padding: 0 0.6em 0.1em;
+}
+
+
 @media (max-width: 62rem), (max-height: 38rem) {
   .model { --size: calc(4 * 72px); }
 }
 
 @media (max-width: 46rem) {
   .place { font-size: 1.4375rem; }
-  .tale { padding: 1.5rem; }
-  .tale { max-height: none; }
+  .tale {
+    max-height: none;
+    padding: 1.5rem;
+  }
 
   .songs {
     grid-template-columns: 1fr 1fr;
