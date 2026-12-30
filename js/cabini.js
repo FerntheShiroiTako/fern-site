@@ -1,172 +1,203 @@
-(() => {
-  const VIEW = 15;
-  const VIEW_WIDTH = 72;
-  const SPEED = 75;
-  const SIZE = 144;
-  const OUTLINE = [15, 11, 10];
+const FRAME_ANGLE = 15;
+const FRAME_WIDTH = 72;
+const FRAME_COUNT = 24;
+const TURN_SPEED = 75;
+const MODEL_SIZE = 144;
+const OUTLINE_COLOR = [15, 11, 10, 255];
 
-  const place = document.getElementById("cabini");
-  const model = document.getElementById("model");
-  const strip = document.getElementById("strip");
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let angle = 0;
-  let goal = null;
-  let timer = 0;
-  let last = 0;
-  let paint = null;
+const cabiniPage = get('cabini');
+const model = get('model');
+const strip = get('strip');
 
-  function draw() {
-    const turned = ((angle % 360) + 360) % 360;
-    model.style.setProperty("--view", Math.round(turned / VIEW) % 24);
-    strip.style.setProperty("--slide", Math.round(turned / VIEW * VIEW_WIDTH) + "px");
-    paint?.(turned);
-  }
+let angle = 0;
+let targetAngle = null;
+let turnRequest = null;
+let lastTurn = 0;
+let modelRequested = false;
+let drawModel = null;
 
-  function stop() {
-    cancelAnimationFrame(timer);
-    timer = 0;
-    goal = null;
-    model.setAttribute("aria-valuenow", Math.round(((angle % 360) + 360) % 360));
-  }
+function getVisibleAngle() {
+  return ((angle % 360) + 360) % 360;
+}
 
-  function tick(now) {
-    timer = requestAnimationFrame(tick);
-    if (now - last < 40) return;
-    const passed = Math.min(now - last, 100);
-    last = now;
-    if (goal === null) angle += SPEED * passed / 1000;
-    else angle += (goal - angle) * .35;
-    if (goal !== null && Math.abs(goal - angle) < .5) {
-      angle = goal;
-      stop();
-    }
-    draw();
-  }
+function drawCabini() {
+  const frame = getVisibleAngle() / FRAME_ANGLE;
+  model.style.setProperty('--view', Math.round(frame) % FRAME_COUNT);
+  strip.style.setProperty('--slide', Math.round(frame * FRAME_WIDTH) + 'px');
+  if (drawModel) drawModel();
+}
 
-  function go(to = null) {
-    stop();
-    goal = to;
-    last = performance.now();
-    timer = requestAnimationFrame(tick);
-  }
+function stopTurning() {
+  cancelAnimationFrame(turnRequest);
+  turnRequest = null;
+  targetAngle = null;
+  model.setAttribute('aria-valuenow', Math.round(getVisibleAngle()));
+}
 
-  function turnTo(next) {
-    angle = next;
-    stop();
-    draw();
-  }
+function startTurning(target = null) {
+  stopTurning();
+  targetAngle = target;
+  lastTurn = performance.now();
+  turnRequest = requestAnimationFrame(turn);
+}
 
-  function draggable(element, degreesPerPixel, tap) {
-    let grab = null;
-    element.addEventListener("pointerdown", (event) => {
-      if (event.button) return;
-      grab = { x: event.clientX, angle, moved: false, wasTurning: timer > 0 };
-      element.setPointerCapture(event.pointerId);
-      stop();
-    });
-    element.addEventListener("pointermove", (event) => {
-      if (!grab) return;
-      const by = event.clientX - grab.x;
-      if (Math.abs(by) > 4) grab.moved = true;
-      if (grab.moved) turnTo(grab.angle + by * degreesPerPixel());
-    });
-    element.addEventListener("pointerup", (event) => {
-      if (grab && !grab.moved) tap(event, grab.wasTurning);
-      grab = null;
-    });
-    element.addEventListener("pointercancel", () => { grab = null; });
-  }
+function turn(time) {
+  turnRequest = requestAnimationFrame(turn);
+  const elapsed = time - lastTurn;
+  if (elapsed < 40) return;
+  lastTurn = time;
 
-  draggable(model, () => 360 / model.clientWidth, (event, wasTurning) => { if (!wasTurning) go(); });
-  draggable(strip, () => -VIEW / VIEW_WIDTH, (event) => {
-    const box = strip.getBoundingClientRect();
-    const away = (event.clientX - box.left - box.width / 2) / VIEW_WIDTH;
-    const picked = Math.round(angle / VIEW + away) * VIEW;
-    if (calm.matches) turnTo(picked);
-    else go(picked);
-  });
-
-  model.addEventListener("keydown", (event) => {
-    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    turnTo((Math.round(angle / VIEW) + step) * VIEW);
-  });
-
-  let asked = false;
-  async function loadModel() {
-    if (asked || location.protocol === "file:") return;
-    asked = true;
-    try {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "js/three.min.js";
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.append(script);
-      });
-      const { scene: cabini } = await new THREE.GLTFLoader().loadAsync("cabini.glb");
-
-      const scene = new THREE.Scene();
-      const sky = new THREE.HemisphereLight(0xffffff, 0x807c78, 1.1);
-      const lamp = new THREE.DirectionalLight(0xfff0de, 1.7);
-      lamp.position.set(4.3, 5.4, 5.8);
-      scene.add(cabini, sky, lamp);
-
-      const half = 1.27;
-      const middle = 1.184;
-      const camera = new THREE.OrthographicCamera(-half, half, half, -half, .1, 50);
-      camera.position.set(0, middle + 3.68, 19.66);
-      camera.lookAt(0, middle, 0);
-
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
-      renderer.setSize(SIZE, SIZE, false);
-      await renderer.compileAsync(scene, camera);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = SIZE;
-      const flat = canvas.getContext("2d", { willReadFrequently: true });
-      model.append(canvas);
-
-      paint = (turned) => {
-        cabini.rotation.y = turned * Math.PI / 180;
-        renderer.render(scene, camera);
-        flat.clearRect(0, 0, SIZE, SIZE);
-        flat.drawImage(renderer.domElement, 0, 0);
-        outline(flat);
-      };
-      renderer.domElement.addEventListener("webglcontextlost", () => {
-        paint = null;
-        canvas.remove();
-        model.classList.remove("solid");
-      });
-      draw();
-      model.classList.add("solid");
-    } catch (error) {
-      asked = false;
-      console.warn(error);
+  if (targetAngle === null) {
+    angle += TURN_SPEED * Math.min(elapsed, 100) / 1000;
+  } else {
+    angle += (targetAngle - angle) * 0.35;
+    if (Math.abs(targetAngle - angle) < 0.5) {
+      angle = targetAngle;
+      stopTurning();
     }
   }
+  drawCabini();
+}
 
-  function outline(flat) {
-    const image = flat.getImageData(0, 0, SIZE, SIZE);
-    const data = image.data;
-    const solid = new Uint8Array(SIZE * SIZE);
-    for (let i = 0; i < solid.length; i++) solid[i] = data[i * 4 + 3] > 127;
-    for (let i = 0; i < solid.length; i++) {
-      if (solid[i]) continue;
-      const x = i % SIZE;
-      const near = (x > 0 && solid[i - 1]) || (x < SIZE - 1 && solid[i + 1]) || solid[i - SIZE] || solid[i + SIZE];
-      if (near) data.set([...OUTLINE, 255], i * 4);
-      else data[i * 4 + 3] = 0;
-    }
-    flat.putImageData(image, 0, 0);
+function setAngle(newAngle) {
+  angle = newAngle;
+  stopTurning();
+  drawCabini();
+}
+
+function makeDraggable(element, getDegreesPerPixel, onTap) {
+  let drag = null;
+
+  element.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    drag = {
+      startX: event.clientX,
+      startAngle: angle,
+      wasTurning: turnRequest !== null,
+      moved: false,
+    };
+    element.setPointerCapture(event.pointerId);
+    stopTurning();
+  });
+
+  element.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const distance = event.clientX - drag.startX;
+    if (Math.abs(distance) > 4) drag.moved = true;
+    if (drag.moved) setAngle(drag.startAngle + distance * getDegreesPerPixel());
+  });
+
+  element.addEventListener('pointerup', event => {
+    if (drag && !drag.moved) onTap(event, drag.wasTurning);
+    drag = null;
+  });
+
+  element.addEventListener('pointercancel', () => {
+    drag = null;
+  });
+}
+
+function toggleTurning(event, wasTurning) {
+  if (!wasTurning) startTurning();
+}
+
+function turnToClickedFrame(event) {
+  const box = strip.getBoundingClientRect();
+  const distance = event.clientX - (box.left + box.width / 2);
+  const frame = Math.round(angle / FRAME_ANGLE + distance / FRAME_WIDTH);
+  if (reducedMotion.matches) setAngle(frame * FRAME_ANGLE);
+  else startTurning(frame * FRAME_ANGLE);
+}
+
+function turnWithKeyboard(event) {
+  let step = 0;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowUp') step = 1;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') step = -1;
+  if (step === 0) return;
+  event.preventDefault();
+  setAngle((Math.round(angle / FRAME_ANGLE) + step) * FRAME_ANGLE);
+}
+
+async function loadModel() {
+  if (modelRequested || location.protocol === 'file:') return;
+  modelRequested = true;
+  try {
+    await loadScript('js/three.min.js');
+    const file = await new THREE.GLTFLoader().loadAsync('cabini.glb');
+    await showModel(file.scene);
+  } catch (error) {
+    modelRequested = false;
+    console.error(error);
+  }
+}
+
+async function showModel(cabini) {
+  const sky = new THREE.HemisphereLight(0xffffff, 0x807c78, 1.1);
+  const lamp = new THREE.DirectionalLight(0xfff0de, 1.7);
+  lamp.position.set(4.3, 5.4, 5.8);
+  const scene = new THREE.Scene();
+  scene.add(cabini, sky, lamp);
+
+  const camera = new THREE.OrthographicCamera(-1.27, 1.27, 1.27, -1.27, 0.1, 50);
+  camera.position.set(0, 4.864, 19.66);
+  camera.lookAt(0, 1.184, 0);
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
+  renderer.setSize(MODEL_SIZE, MODEL_SIZE, false);
+  await renderer.compileAsync(scene, camera);
+
+  const modelCanvas = document.createElement('canvas');
+  modelCanvas.width = MODEL_SIZE;
+  modelCanvas.height = MODEL_SIZE;
+  const modelCtx = modelCanvas.getContext('2d', { willReadFrequently: true });
+
+  drawModel = () => {
+    cabini.rotation.y = getVisibleAngle() * Math.PI / 180;
+    renderer.render(scene, camera);
+    modelCtx.clearRect(0, 0, MODEL_SIZE, MODEL_SIZE);
+    modelCtx.drawImage(renderer.domElement, 0, 0);
+    addOutline(modelCtx);
+  };
+
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    drawModel = null;
+    modelCanvas.remove();
+    model.classList.remove('solid');
+  });
+
+  drawCabini();
+  model.append(modelCanvas);
+  model.classList.add('solid');
+}
+
+function addOutline(modelCtx) {
+  const image = modelCtx.getImageData(0, 0, MODEL_SIZE, MODEL_SIZE);
+  const outline = [];
+
+  function isSolid(x, y) {
+    if (x < 0 || y < 0 || x >= MODEL_SIZE || y >= MODEL_SIZE) return false;
+    return image.data[(y * MODEL_SIZE + x) * 4 + 3] > 127;
   }
 
-  place.addEventListener("placeopen", () => {
-    turnTo(0);
-    if (!calm.matches) go();
-    loadModel();
-  });
-  place.addEventListener("close", stop);
-})();
+  for (let y = 0; y < MODEL_SIZE; y++) {
+    for (let x = 0; x < MODEL_SIZE; x++) {
+      if (isSolid(x, y)) continue;
+      if (isSolid(x - 1, y) || isSolid(x + 1, y) || isSolid(x, y - 1) || isSolid(x, y + 1)) {
+        outline.push((y * MODEL_SIZE + x) * 4);
+      }
+    }
+  }
+  for (const index of outline) image.data.set(OUTLINE_COLOR, index);
+  modelCtx.putImageData(image, 0, 0);
+}
+
+makeDraggable(model, () => 360 / model.clientWidth, toggleTurning);
+makeDraggable(strip, () => -FRAME_ANGLE / FRAME_WIDTH, turnToClickedFrame);
+model.addEventListener('keydown', turnWithKeyboard);
+
+cabiniPage.addEventListener('close', stopTurning);
+cabiniPage.addEventListener('placeopen', () => {
+  setAngle(0);
+  if (!reducedMotion.matches) startTurning();
+  loadModel();
+});

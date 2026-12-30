@@ -1,177 +1,226 @@
-const PLAYLIST = [
-  { name: "Blood Group", link: "https://api.soundcloud.com/tracks/859142203" },
-  { name: "Calm Night", link: "https://api.soundcloud.com/tracks/936655741" },
+const songs = [
+  { name: 'Blood Group', link: 'https://api.soundcloud.com/tracks/859142203' },
+  { name: 'Calm Night', link: 'https://api.soundcloud.com/tracks/936655741', lastSeconds: 90 },
 ];
-const LAST_SECONDS = 90;
+const VOLUME = 50;
+const START_TIMEOUT = 12000;
 
-(() => {
-  const VOLUME = 50;
-  const wall = document.getElementById("kino");
-  const radio = document.getElementById("radio");
-  const place = document.getElementById("tsoi");
-  const holder = document.getElementById("player");
+const wall = get('kino');
+const radio = get('radio');
 
-  let track = 0;
-  let loaded = -1;
-  let widget = null;
-  let playing = false;
-  let muted = false;
-  let jumping = false;
-  const broken = new Set();
+let currentSong = 0;
+let loadedSong = null;
+let player = null;
+let isPlaying = false;
+let isMuted = false;
+let isSkipping = false;
+let startTimer = null;
+let soundCloud = null;
+const brokenSongs = new Set();
 
-  const rows = PLAYLIST.map((song, i) => {
-    const row = document.createElement("button");
-    row.type = "button";
-    row.append(document.createElement("span"), " ", document.createElement("span"));
-    row.firstChild.textContent = song.name;
-    row.addEventListener("click", () => {
-      if (playing && track === i) return stop();
-      track = i;
-      start();
-    });
-    const item = document.createElement("li");
-    item.append(row);
-    document.getElementById("songs").append(item);
-    return row;
+const songButtons = songs.map((song, index) => {
+  const name = document.createElement('span');
+  name.textContent = song.name;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.append(name, ' ', document.createElement('span'));
+  button.addEventListener('click', () => toggleSong(index));
+
+  const item = document.createElement('li');
+  item.append(button);
+  get('songs').append(item);
+  return button;
+});
+
+function getSongStatus(index) {
+  if (isPlaying && index === currentSong) return 'stop';
+  if (brokenSongs.has(index)) return 'unavailable';
+  return 'play';
+}
+
+function updateButtons() {
+  songButtons.forEach((button, index) => {
+    const status = getSongStatus(index);
+    button.setAttribute('aria-pressed', status === 'stop');
+    button.lastChild.textContent = status;
   });
+  wall.querySelector('.label').textContent = isPlaying ? songs[currentSong].name : 'Kino';
+  radio.querySelector('.label').textContent = isMuted ? 'unmute' : 'mute';
+  radio.setAttribute('aria-pressed', isMuted);
+  showMusicInRoom(isPlaying, isMuted);
+}
 
-  function show() {
-    rows.forEach((row, i) => {
-      const current = playing && track === i;
-      row.setAttribute("aria-pressed", current);
-      row.lastChild.textContent = current ? "stop" : broken.has(i) ? "unavailable" : "play";
+function updateVolume() {
+  if (player) player.setVolume(isMuted || isSkipping ? 0 : VOLUME);
+}
+
+function setPlaying(playing) {
+  isPlaying = playing;
+  updateButtons();
+}
+
+function loadSoundCloud() {
+  if (!soundCloud) {
+    soundCloud = loadScript('https://w.soundcloud.com/player/api.js');
+    soundCloud.catch(() => { soundCloud = null; });
+  }
+  return soundCloud;
+}
+
+function createPlayerFrame(song) {
+  const options = new URLSearchParams({
+    url: song.link,
+    color: '#b10f00',
+    visual: true,
+    hide_related: true,
+    show_comments: false,
+    show_reposts: false,
+    show_teaser: false,
+  });
+  const frame = document.createElement('iframe');
+  frame.title = `${song.name}, Kino, on SoundCloud`;
+  frame.allow = 'autoplay *; encrypted-media *';
+  frame.src = 'https://w.soundcloud.com/player/?' + options;
+  return frame;
+}
+
+function loadSong() {
+  const frame = createPlayerFrame(songs[currentSong]);
+  get('player').replaceChildren(frame);
+
+  const newPlayer = SC.Widget(frame);
+  player = newPlayer;
+  loadedSong = currentSong;
+  isSkipping = 'lastSeconds' in songs[currentSong];
+
+  function on(event, callback) {
+    newPlayer.bind(event, () => {
+      if (player === newPlayer) callback();
     });
-    wall.querySelector(".label").textContent = playing ? PLAYLIST[track].name : "Kino";
-    radio.setAttribute("aria-pressed", muted);
-    radio.querySelector(".label").textContent = muted ? "unmute" : "mute";
-    Room.music({ playing, muted });
   }
 
-  const setVolume = () => widget?.setVolume(muted || jumping ? 0 : VOLUME);
-
-  let api = null;
-  const getApi = () => api ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://w.soundcloud.com/player/api.js";
-    script.onload = resolve;
-    script.onerror = () => { api = null; reject(); };
-    document.head.append(script);
+  const events = SC.Widget.Events;
+  on(events.READY, () => {
+    updateVolume();
+    if (isPlaying) player.play();
   });
+  on(events.PLAY, () => {
+    clearTimeout(startTimer);
+    brokenSongs.delete(currentSong);
+    setPlaying(true);
+    if (isSkipping) skipToEnding(newPlayer);
+  });
+  on(events.PAUSE, () => setPlaying(false));
+  on(events.FINISH, playNextSong);
+  on(events.ERROR, handleBrokenSong);
+}
 
-  function load() {
-    loaded = track;
-    const frame = document.createElement("iframe");
-    frame.title = `${PLAYLIST[track].name}, Kino, on SoundCloud`;
-    frame.allow = "autoplay *; encrypted-media *";
-    frame.src = "https://w.soundcloud.com/player/?" + new URLSearchParams({
-      url: PLAYLIST[track].link, visual: true, color: "#b10f00",
-      hide_related: true, show_comments: false, show_reposts: false, show_teaser: false,
-    });
-    holder.replaceChildren(frame);
+function skipToEnding(songPlayer) {
+  const isDone = () => songPlayer !== player || !isSkipping;
 
-    const mine = widget = SC.Widget(frame);
-    const on = (event, act) => mine.bind(SC.Widget.Events[event], () => { if (mine === widget) act(); });
-    jumping = LAST_SECONDS > 0;
-    on("READY", () => {
-      setVolume();
-      if (playing) mine.play();
-    });
-    on("PLAY", () => {
-      clearTimeout(startTimeout);
-      broken.delete(track);
-      playing = true;
-      show();
-      if (jumping) jump(mine);
-    });
-    on("PAUSE", () => {
-      playing = false;
-      show();
-    });
-    on("FINISH", next);
-    on("ERROR", skip);
-  }
+  songPlayer.getDuration(duration => {
+    if (isDone()) return;
+    if (!duration) {
+      setTimeout(() => skipToEnding(songPlayer), 200);
+      return;
+    }
 
-  function jump(mine) {
-    mine.getDuration((length) => {
-      if (mine !== widget || !jumping) return;
-      if (!length) return setTimeout(jump, 200, mine);
-      const from = Math.max(0, length - LAST_SECONDS * 1000);
-      let tries = 0;
-      const timer = setInterval(() => mine.getPosition((now) => {
-        if (mine !== widget || !jumping) return clearInterval(timer);
-        if (now < from - 500) {
-          if (tries++ % 8 === 0) mine.seekTo(from);
+    const start = Math.max(0, duration - songs[currentSong].lastSeconds * 1000);
+    let checks = 0;
+    const timer = setInterval(() => {
+      if (isDone()) {
+        clearInterval(timer);
+        return;
+      }
+      songPlayer.getPosition(position => {
+        if (isDone()) return;
+        if (position >= start - 500) {
+          isSkipping = false;
+          updateVolume();
           return;
         }
-        clearInterval(timer);
-        jumping = false;
-        setVolume();
-      }), 200);
-    });
-  }
-
-  let startTimeout = 0;
-  async function play() {
-    playing = true;
-    show();
-
-    clearTimeout(startTimeout);
-    startTimeout = setTimeout(() => {
-      playing = false;
-      show();
-    }, 12000);
-    try {
-      await getApi();
-    } catch {
-      clearTimeout(startTimeout);
-      PLAYLIST.forEach((song, i) => broken.add(i));
-      playing = false;
-      return show();
-    }
-    if (!playing) return;
-    if (loaded !== track) load();
-    else widget.play();
-  }
-
-  function start() {
-    muted = false;
-    setVolume();
-    play();
-  }
-
-  function stop() {
-    clearTimeout(startTimeout);
-    playing = false;
-    widget?.pause();
-    show();
-  }
-
-  function next() {
-    track = (track + 1) % PLAYLIST.length;
-    loaded = -1;
-    play();
-  }
-
-  function skip() {
-    broken.add(track);
-    if (playing && broken.size < PLAYLIST.length) return next();
-    clearTimeout(startTimeout);
-    loaded = -1;
-    playing = false;
-    show();
-  }
-
-  wall.addEventListener("click", () => { if (!playing) start(); });
-  place.addEventListener("placeopen", async () => {
-    await getApi().catch(() => {});
-    if (window.SC && loaded < 0) load();
+        if (checks % 8 === 0) songPlayer.seekTo(start);
+        checks++;
+      });
+    }, 200);
   });
+}
 
-  radio.addEventListener("click", () => {
-    muted = !muted;
-    setVolume();
-    show();
-  });
+async function playSong() {
+  setPlaying(true);
+  clearTimeout(startTimer);
+  startTimer = setTimeout(() => setPlaying(false), START_TIMEOUT);
 
-  show();
-})();
+  try {
+    await loadSoundCloud();
+  } catch {
+    clearTimeout(startTimer);
+    songs.forEach((song, index) => brokenSongs.add(index));
+    setPlaying(false);
+    return;
+  }
+
+  if (!isPlaying) return;
+  if (loadedSong === currentSong) player.play();
+  else loadSong();
+}
+
+function startMusic() {
+  isMuted = false;
+  updateVolume();
+  playSong();
+}
+
+function stopMusic() {
+  clearTimeout(startTimer);
+  if (player) player.pause();
+  setPlaying(false);
+}
+
+function toggleSong(index) {
+  if (isPlaying && index === currentSong) {
+    stopMusic();
+    return;
+  }
+  currentSong = index;
+  startMusic();
+}
+
+function playNextSong() {
+  currentSong = (currentSong + 1) % songs.length;
+  loadedSong = null;
+  playSong();
+}
+
+function handleBrokenSong() {
+  brokenSongs.add(currentSong);
+  if (isPlaying && brokenSongs.size < songs.length) {
+    playNextSong();
+    return;
+  }
+  clearTimeout(startTimer);
+  loadedSong = null;
+  setPlaying(false);
+}
+
+wall.addEventListener('click', () => {
+  if (!isPlaying) startMusic();
+});
+
+radio.addEventListener('click', () => {
+  isMuted = !isMuted;
+  updateVolume();
+  updateButtons();
+});
+
+get('tsoi').addEventListener('placeopen', async () => {
+  try {
+    await loadSoundCloud();
+  } catch {
+    return;
+  }
+  if (loadedSong === null) loadSong();
+});
+
+updateButtons();

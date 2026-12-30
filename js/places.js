@@ -1,70 +1,86 @@
-(() => {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const places = [...document.querySelectorAll(".place")];
-  const spotFor = (place) => document.querySelector(`.spot[href="#${place.id}"]`);
-  let current = null;
-  let cameFromRoom = false;
+const CLOSE_TIME = 140;
+const places = [...document.querySelectorAll('.place')];
+let openedPlace = null;
+let cameFromRoom = false;
 
-  function open(place) {
-    const spot = spotFor(place);
-    current = place;
-    place.classList.remove("leaving");
-    if (!place.open) place.showModal();
+function getSpot(place) {
+  return document.querySelector(`.spot[href="#${place.id}"]`);
+}
 
-    const box = spot.getBoundingClientRect();
-    place.style.transformOrigin =
-      `${box.x + box.width / 2 - place.offsetLeft}px ${box.y + box.height / 2 - place.offsetTop}px`;
+function openPlace(place) {
+  const spot = getSpot(place);
+  openedPlace = place;
+  place.classList.remove('leaving');
+  if (!place.open) place.showModal();
 
-    Room.dim(spot);
-    place.dispatchEvent(new Event("placeopen"));
+  const box = spot.getBoundingClientRect();
+  const x = box.left + box.width / 2 - place.offsetLeft;
+  const y = box.top + box.height / 2 - place.offsetTop;
+  place.style.transformOrigin = `${x}px ${y}px`;
+
+  darkenRoom(spot);
+  place.dispatchEvent(new Event('placeopen'));
+}
+
+function closePlace(place) {
+  openedPlace = null;
+  cameFromRoom = false;
+  brightenRoom();
+  place.classList.add('leaving');
+  setTimeout(() => finishClosing(place), reducedMotion.matches ? 0 : CLOSE_TIME);
+}
+
+function finishClosing(place) {
+  if (!place.classList.contains('leaving')) return;
+  place.classList.remove('leaving');
+  place.close();
+  getSpot(place).focus({ preventScroll: true });
+}
+
+function showPlaceFromUrl() {
+  const place = places.find(place => location.hash === '#' + place.id) || null;
+  if (place === openedPlace) return;
+  if (openedPlace) closePlace(openedPlace);
+  if (place) openPlace(place);
+}
+
+function goBackToRoom() {
+  if (cameFromRoom) {
+    history.back();
+    return;
   }
+  history.replaceState(null, '', location.pathname + location.search);
+  showPlaceFromUrl();
+}
 
-  function close(place) {
-    current = null;
-    cameFromRoom = false;
-    Room.undim();
-    place.classList.add("leaving");
-    setTimeout(() => {
-      if (!place.classList.contains("leaving")) return;
-      place.classList.remove("leaving");
-      place.close();
-      spotFor(place).focus({ preventScroll: true });
-    }, calm.matches ? 0 : 140);
-  }
+function isOutside(place, event) {
+  const box = place.getBoundingClientRect();
+  const outsideX = event.clientX < box.left || event.clientX > box.right;
+  const outsideY = event.clientY < box.top || event.clientY > box.bottom;
+  return outsideX || outsideY;
+}
 
-  function sync() {
-    const wanted = places.find((place) => "#" + place.id === location.hash) || null;
-    if (wanted === current) return;
-    if (current) close(current);
-    if (wanted) open(wanted);
-  }
+for (const place of places) {
+  let pressedOutside = false;
 
-  function leave() {
-    if (cameFromRoom) return history.back();
-    history.replaceState(null, "", location.pathname + location.search);
-    sync();
-  }
+  getSpot(place).addEventListener('click', () => {
+    cameFromRoom = true;
+  });
+  place.querySelector('.close').addEventListener('click', goBackToRoom);
+  place.addEventListener('cancel', event => {
+    event.preventDefault();
+    goBackToRoom();
+  });
+  place.addEventListener('close', () => {
+    if (place === openedPlace) goBackToRoom();
+  });
+  place.addEventListener('pointerdown', event => {
+    pressedOutside = isOutside(place, event);
+  });
+  place.addEventListener('click', event => {
+    if (pressedOutside && isOutside(place, event)) goBackToRoom();
+  });
+}
 
-  for (const place of places) {
-    spotFor(place).addEventListener("click", () => { cameFromRoom = true; });
-    place.querySelector(".close").addEventListener("click", leave);
-    place.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      leave();
-    });
-
-    place.addEventListener("close", () => { if (current === place) leave(); });
-
-    const outside = (event) => {
-      const box = place.getBoundingClientRect();
-      return event.clientX < box.left || event.clientX > box.right
-        || event.clientY < box.top || event.clientY > box.bottom;
-    };
-    let pressedOutside = false;
-    place.addEventListener("pointerdown", (event) => { pressedOutside = outside(event); });
-    place.addEventListener("click", (event) => { if (pressedOutside && outside(event)) leave(); });
-  }
-
-  addEventListener("hashchange", sync);
-  sync();
-})();
+window.addEventListener('hashchange', showPlaceFromUrl);
+showPlaceFromUrl();
