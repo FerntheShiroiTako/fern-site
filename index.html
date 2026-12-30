@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fern</title>
+<link rel="stylesheet" href="css/room.css">
+<link rel="stylesheet" href="css/places.css">
+<script src="js/shapes.js" defer></script>
+<script src="js/room.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/cabini.js" defer></script>
+<script src="js/places.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="room">
+    <svg class="picture" viewBox="0 0 2560 1440" aria-hidden="true">
+      <defs>
+        <clipPath id="glass">
+          <polygon points="1750,372 1998,350 1998,540 1750,548" />
+          <polygon points="2020,348 2318,322 2310,532 2020,540" />
+          <polygon points="1750,562 1995,556 1995,740 1750,732" />
+          <polygon points="2020,556 2305,550 2305,615 2215,615 2215,745 2020,745" />
+        </clipPath>
+        <pattern id="far" width="600" height="600" patternUnits="userSpaceOnUse"><g fill="#9fc0e6"><rect x="150" y="190" width="10" height="10"/><rect x="60" y="460" width="10" height="10"/><rect x="250" y="300" width="10" height="10"/><rect x="90" y="50" width="10" height="10"/><rect x="40" y="10" width="10" height="10"/><rect x="250" y="350" width="10" height="10"/><rect x="580" y="180" width="10" height="10"/><rect x="510" y="480" width="10" height="10"/><rect x="30" y="140" width="10" height="10"/><rect x="330" y="340" width="10" height="10"/><rect x="230" y="170" width="10" height="10"/><rect x="490" y="110" width="10" height="10"/><rect x="520" y="60" width="10" height="10"/><rect x="160" y="130" width="10" height="10"/><rect x="590" y="10" width="10" height="10"/><rect x="530" y="410" width="10" height="10"/><rect x="510" y="160" width="10" height="10"/><rect x="510" y="170" width="10" height="10"/><rect x="120" y="100" width="10" height="10"/><rect x="190" y="180" width="10" height="10"/><rect x="400" y="550" width="10" height="10"/><rect x="460" y="540" width="10" height="10"/><rect x="540" y="560" width="10" height="10"/><rect x="230" y="50" width="10" height="10"/><rect x="540" y="380" width="10" height="10"/><rect x="210" y="420" width="10" height="10"/><rect x="240" y="320" width="10" height="10"/><rect x="150" y="110" width="10" height="10"/><rect x="150" y="300" width="10" height="10"/><rect x="170" y="50" width="10" height="10"/><rect x="590" y="520" width="10" height="10"/><rect x="550" y="350" width="10" height="10"/><rect x="530" y="190" width="10" height="10"/><rect x="0" y="580" width="10" height="10"/></g></pattern>
+        <pattern id="near" width="600" height="600" patternUnits="userSpaceOnUse"><g fill="#f2f8ff"><rect x="180" y="360" width="10" height="10"/><rect x="450" y="560" width="10" height="10"/><rect x="190" y="540" width="10" height="10"/><rect x="480" y="320" width="10" height="10"/><rect x="120" y="260" width="10" height="10"/><rect x="270" y="380" width="10" height="10"/><rect x="180" y="270" width="10" height="10"/><rect x="280" y="100" width="10" height="10"/><rect x="140" y="190" width="10" height="10"/><rect x="160" y="520" width="10" height="10"/><rect x="510" y="20" width="10" height="10"/><rect x="50" y="20" width="10" height="10"/><rect x="290" y="400" width="10" height="10"/><rect x="170" y="330" width="10" height="10"/><rect x="340" y="410" width="10" height="10"/></g></pattern>
+        <radialGradient id="warm"><stop offset="0" stop-color="#ff9a3c" stop-opacity="1" /><stop offset="1" stop-color="#ff7a1c" stop-opacity="0" /></radialGradient>
+        <symbol id="cross" viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h1v1h2v-1h1v-1h1v-1h2v2h-1v1h-1v1h-1v2h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-2v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-2h-1v-1h-1v-1h-1z" /></symbol>
+      </defs>
+
+      <image href="room.png" width="2560" height="1440" />
+
+      <g class="window" clip-path="url(#glass)">
+        <rect class="snow" x="1700" y="300" width="700" height="1100" fill="url(#far)" />
+        <rect class="snow near" x="1700" y="300" width="700" height="1100" fill="url(#near)" />
+      </g>
+
+      <ellipse class="glow" cx="880" cy="870" rx="760" ry="520" fill="url(#warm)" />
+      <svg x="780" y="750" width="200" height="170" viewBox="0 0 200 170" overflow="hidden">
+        <image class="fire" href="fire.png" width="2400" height="170" />
+      </svg>
+      <rect class="dial" x="2230" y="630" width="70" height="50" />
+    </svg>
+    <canvas class="fx" width="512" height="288" aria-hidden="true"></canvas>
+
+    <nav class="spots" aria-label="Things in the room">
+      <a class="spot" id="kino" href="#tsoi" data-shape="tsoi" style="--x:100; --y:700; --w:180; --h:160"><span class="label">Kino</span></a>
+      <a class="spot" href="#cabini" data-shape="cabini" style="--x:1005; --y:810; --w:180; --h:180"><span class="label">Cabini</span></a>
+      <a class="spot" href="#mug" data-shape="mug" style="--x:1270; --y:620; --w:130; --h:130"><span class="label">War Thunder</span></a>
+      <a class="spot" href="#book" data-shape="book" style="--x:1405; --y:650; --w:160; --h:110"><span class="label">my story</span></a>
+      <button class="spot" id="radio" type="button" data-shape="radio" aria-label="Mute" aria-pressed="false" style="--x:2205; --y:570; --w:290; --h:210"><span class="label">mute</span></button>
+    </nav>
+  </div>
+</main>
+
+<dialog class="place" id="tsoi" aria-labelledby="tsoi-title">
+  <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="sheet">
+    <img class="portrait" src="tsoi.png" width="300" height="421" alt="Viktor Tsoi sitting on the floor, smiling, with a mug in his hand">
+    <div class="tale">
+      <h2 id="tsoi-title">Viktor Tsoi</h2>
+      <div class="box">
+        <p class="name">The father of Russian Rock</p>
+        <p>Victor Tsoi was a Russian rock musician and the lead vocalist of the band Kino, co founding it in 1981. Born in 1962 in Moscow, he became a symbol of the Soviet rock scene and a legendary voice for generations of fans. His life was sadly cut short in 1990 due to a car accident, but he was immortalized through his music and the popular russian quote: "Цой жив" which translates to "Tsoi is alive".</p>
+      </div>
+
+      <ol class="songs" id="songs" aria-label="Kino playlist"></ol>
+      <div class="player" id="player"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="place" id="cabini" aria-labelledby="cabini-title">
+  <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="sheet">
+
+    <div class="stage">
+      <div class="model" id="model" role="slider" tabindex="0" aria-label="Turn Cabini around" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></div>
+      <div class="strip" id="strip" aria-hidden="true"></div>
+    </div>
+    <div class="tale">
+      <h2 id="cabini-title">Cabini</h2>
+      <div class="box">
+        <p class="name">placeholder name</p>
+        <p>placeholder story</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="place" id="book" aria-labelledby="book-title">
+  <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="sheet">
+    <div class="page">
+      <h2 id="book-title">About me</h2>
+      <div class="slot"><span>placeholder photo</span></div>
+      <div class="box">
+        <p class="name">placeholder name</p>
+      </div>
+    </div>
+    <div class="page">
+      <h3>My story</h3>
+      <div class="box">
+        <p>placeholder story</p>
+        <p>placeholder story</p>
+        <p>placeholder story</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="place" id="mug" aria-labelledby="mug-title">
+  <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="sheet">
+    <div class="banner slot"><span>placeholder image</span></div>
+    <h2 id="mug-title">My War Thunder journey</h2>
+
+    <ol class="route">
+      <li>
+        <div class="slot"><span>placeholder photo</span></div>
+        <div class="box">
+          <p class="name">placeholder plane</p>
+          <p>placeholder story</p>
+        </div>
+      </li>
+      <li>
+        <div class="slot"><span>placeholder photo</span></div>
+        <div class="box">
+          <p class="name">placeholder plane</p>
+          <p>placeholder story</p>
+        </div>
+      </li>
+      <li>
+        <div class="slot"><span>placeholder photo</span></div>
+        <div class="box">
+          <p class="name">placeholder plane</p>
+          <p>placeholder story</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</dialog>
+</body>
+</html>
