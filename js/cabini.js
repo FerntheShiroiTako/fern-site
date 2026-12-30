@@ -123,7 +123,7 @@ async function loadModel() {
   modelRequested = true;
   try {
     await loadScript('js/three.min.js');
-    const file = await new THREE.GLTFLoader().loadAsync('cabini.glb');
+    const file = await new THREE.GLTFLoader().loadAsync('assets/cabini.glb');
     await showModel(file.scene);
   } catch (error) {
     modelRequested = false;

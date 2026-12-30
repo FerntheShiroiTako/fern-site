@@ -11,13 +11,13 @@
 <meta property="og:url" content="https://fern.collapseproject.uk/">
 <meta property="og:title" content="Fern's Cabin">
 <meta property="og:description" content="Fern's cabin, click around and find out.">
-<meta property="og:image" content="https://fern.collapseproject.uk/room.png">
+<meta property="og:image" content="https://fern.collapseproject.uk/assets/room.png">
 <meta property="og:image:width" content="2560">
 <meta property="og:image:height" content="1440">
 <meta property="og:image:alt" content="A pixel art log cabin with Cabini sitting next to the fireplace">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="vsfern-avatar-1024.png">
-<link rel="apple-touch-icon" href="vsfern-avatar-1024.png">
+<link rel="icon" type="image/png" href="assets/vsfern-avatar-1024.png">
+<link rel="apple-touch-icon" href="assets/vsfern-avatar-1024.png">
 <link rel="stylesheet" href="css/room.css">
 <link rel="stylesheet" href="css/places.css">
 <script src="js/helpers.js" defer></script>
@@ -52,7 +52,7 @@
         <symbol id="cross" viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h1v1h2v-1h1v-1h1v-1h2v2h-1v1h-1v1h-1v2h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-2v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-2h-1v-1h-1v-1h-1z" /></symbol>
       </defs>
 
-      <image href="room.png" width="2560" height="1440" />
+      <image href="assets/room.png" width="2560" height="1440" />
 
       <g class="window" clip-path="url(#glass)">
         <rect class="snow" x="1700" y="300" width="700" height="1100" fill="url(#far)" />
@@ -61,7 +61,7 @@
 
       <ellipse class="glow" cx="880" cy="870" rx="760" ry="520" fill="url(#warm)" />
       <svg x="780" y="750" width="200" height="170" viewBox="0 0 200 170" overflow="hidden">
-        <image class="fire" href="fire.png" width="2400" height="170" />
+        <image class="fire" href="assets/fire.png" width="2400" height="170" />
       </svg>
       <rect class="dial" x="2230" y="630" width="70" height="50" />
     </svg>
@@ -71,7 +71,7 @@
     <nav class="spots" aria-label="Things in the room">
       <a class="spot" id="kino" href="#tsoi" data-shape="tsoi" style="--x:100; --y:700; --w:180; --h:160"><span class="label">Kino</span></a>
       <a class="spot" href="#cabini" data-shape="cabini" style="--x:1005; --y:810; --w:180; --h:180"><span class="label">Cabini</span></a>
-      <a class="spot" href="#mug" data-shape="mug" style="--x:1270; --y:620; --w:130; --h:130"><span class="label">War Thunder</span></a>
+      <a class="spot" href="#mug" data-shape="mug" style="--x:1270; --y:620; --w:130; --h:130"><span class="label">Story of the site</span></a>
       <a class="spot" href="#book" data-shape="book" style="--x:1405; --y:650; --w:160; --h:110"><span class="label">my story</span></a>
       <button class="spot" id="radio" type="button" data-shape="radio" aria-label="Mute" aria-pressed="false" style="--x:2205; --y:570; --w:290; --h:210"><span class="label">mute</span></button>
     </nav>
@@ -81,7 +81,7 @@
 <dialog class="place" id="tsoi" aria-labelledby="tsoi-title">
   <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   <div class="sheet">
-    <img class="portrait" src="tsoi.png" width="300" height="421" alt="Viktor Tsoi sitting on the floor, smiling, with a mug in his hand">
+    <img class="portrait" src="assets/tsoi.png" width="300" height="421" alt="Viktor Tsoi sitting on the floor, smiling, with a mug in his hand">
     <div class="tale">
       <h2 id="tsoi-title">Viktor Tsoi</h2>
       <div class="box">
@@ -98,7 +98,6 @@
 <dialog class="place" id="cabini" aria-labelledby="cabini-title">
   <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   <div class="sheet">
-
     <div class="stage">
       <div class="model" id="model" role="slider" tabindex="0" aria-label="Turn Cabini around" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></div>
       <div class="strip" id="strip" aria-hidden="true"></div>
@@ -106,7 +105,7 @@
     <div class="tale">
       <h2 id="cabini-title">Cabini</h2>
       <div class="box">
-        <p>Cabini was created as mascot for the Combined Arms Battalion to raise moral and spirit among the people. Cabini later became a beloved character with many memes, artwork and models being made of him. His fully story is in the Cabini shrine, made in collaboration with Cabini's initial writer.</p>
+        <p>Cabini was created as a mascot for the Combined Arms Battalion to raise morale and spirit among the people. Cabini later became a beloved character with many memes, artwork and models being made of him. His full story is in the Cabini shrine, made in collaboration with Cabini's initial writer.</p>
       </div>
       <a class="link" href="https://cabinithepanini.com/" target="_blank" rel="noopener">Cabini's official website</a>
     </div>
@@ -118,7 +117,7 @@
   <div class="sheet">
     <div class="page">
       <h2 id="book-title">About me</h2>
-      <img class="avatar" src="vsfern-avatar-1024.png" width="256" height="256" alt="Drawing of a character with silver braids and a red scarf">
+      <img class="avatar" src="assets/vsfern-avatar-1024.png" width="256" height="256" alt="Drawing of a character with silver braids and a red scarf">
       <div class="box">
         <p class="name">Fern</p>
       </div>
@@ -137,29 +136,35 @@
 <dialog class="place" id="mug" aria-labelledby="mug-title">
   <button class="close" type="button" aria-label="Back to the room"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   <div class="sheet">
-    <div class="banner slot"><span>placeholder image</span></div>
-    <h2 id="mug-title">My War Thunder journey</h2>
+    <img class="banner" src="assets/su34banner.jpg" width="2560" height="1440" loading="lazy" alt="A grey Su-34 with Combined Arms Battalion markings flying above the clouds">
+    <h2 id="mug-title">The story of this site</h2>
 
     <ol class="route">
       <li>
-        <div class="slot"><span>placeholder photo</span></div>
+        <p class="date">14th Dec 2026</p>
+        <img class="photo" src="assets/concept.png" width="1600" height="900" loading="lazy" alt="Early sketch of the site, with a plane made of boxes, a menu on the left and an About me section">
         <div class="box">
-          <p class="name">placeholder plane</p>
-          <p>placeholder story</p>
+          <p class="name">The initial idea</p>
+          <p>I had no projects so I decided to make something for myself for once, the initial idea was to use a model of a SU-34 jet and have its pylons act as a menu for navigation. I found a 3d modeller and told them what I needed done and started waiting, making the above protoype as a thing to build upon later.</p>
         </div>
       </li>
       <li>
-        <div class="slot"><span>placeholder photo</span></div>
+        <p class="date">26th Dec 2026</p>
+        <div class="photo swap" tabindex="0">
+          <img src="assets/3dincp1.png" width="1568" height="670" loading="lazy" alt="3D model of a blue Su-34 seen from the side">
+          <img src="assets/3dincp2.png" width="1156" height="961" loading="lazy" alt="The same model seen from the front, close to the cockpit">
+        </div>
         <div class="box">
-          <p class="name">placeholder plane</p>
-          <p>placeholder story</p>
+          <p class="name">The 3d model incident.</p>
+          <p>The 3d artist delivered the model, but it was fully AI generated, messed up proportions and made in pure vectors, the file had even come from "C://users/[artists username]/<wbr>documents/<wbr>ChatGPT/<wbr>Shared/<wbr>Su34.blend"</p>
         </div>
       </li>
       <li>
-        <div class="slot"><span>placeholder photo</span></div>
+        <p class="date">26th - 30th Dec 2026</p>
+        <img class="photo" src="assets/own-hands.png" width="2559" height="1415" loading="lazy" alt="The cabin being made in Blender">
         <div class="box">
-          <p class="name">placeholder plane</p>
-          <p>placeholder story</p>
+          <p class="name">Taking things into my own hands</p>
+          <p>After that incident, I had decided to not trust commissions anymore and to make my own models. I went from the idea of a detailed Su-34 to a cozy cabin made in Blender with my very limited skills. I pixelated it to hide imperfections and added clickable stuff to make it look nice, making it mine.</p>
         </div>
       </li>
     </ol>
