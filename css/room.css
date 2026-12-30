@@ -192,27 +192,78 @@ main {
   translate: none;
 }
 
-@media (max-width: 44rem) and (orientation: portrait) {
-  .spots {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-    padding: 1.5rem 1rem 0;
+.title {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 64rem) and (orientation: portrait) {
+  :root {
+    --unit: max(100vw / 2560, 54dvh / 1440);
+    --look: calc(100vw - 2560 * var(--unit));
   }
+
+  main { align-items: stretch; }
+  .room {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .picture, .fx {
+    flex: none;
+    inset: 0 auto auto 0;
+    width: calc(2560 * var(--unit));
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+  .picture, .fx, .spot::before {
+    animation: look 40s ease-in-out infinite alternate;
+  }
+  @keyframes look {
+    0%, 12% { transform: none; }
+    88%, 100% { transform: translateX(var(--look)); }
+  }
+
+  .title {
+    position: static;
+    clip-path: none;
+    color: var(--cream);
+    font-size: 3rem;
+    font-weight: 500;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .spots {
+    flex: 1;
+    align-self: center;
+    width: min(100%, 44rem);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  }
+  .title, .spots { transition: opacity 0.2s steps(4); }
+  body:has(.place[open]) .title, body:has(.place[open]) .spots { opacity: 0.15; }
+
   .spot {
     position: static;
     width: auto;
     height: auto;
   }
   .spot::before { content: ""; }
+  #radio { grid-column: 1 / -1; }
+
   .spot .label {
     display: block;
     position: static;
     translate: none;
-    padding: 0.55em 0.9em 0.6em;
+    padding: 0.6em 0.5em 0.65em;
     background: #3e2013;
     font-size: 1.625rem;
+    text-align: center;
     visibility: visible;
     animation: none !important;
   }
@@ -224,6 +275,15 @@ main {
   }
 }
 
+@media (max-width: 64rem) and (max-height: 38rem) and (orientation: portrait) {
+  .title { font-size: 2.25rem; }
+  .spots {
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+  .spot .label { padding-block: 0.45em 0.5em; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fire, .glow, .snow, .label { animation: none !important; }
+  .fire, .glow, .snow, .label, .picture, .fx, .spot::before { animation: none !important; }
 }
